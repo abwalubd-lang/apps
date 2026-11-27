@@ -54,30 +54,37 @@
     padding-right: max(16px, env(safe-area-inset-right, 0px));
   }
 
-  /* ---------- Hero ---------- */
-  .hero { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); place-items: center; padding-top: 8px; overflow: hidden; }
-  .hero::before {
-    content: ""; position: absolute; left: 50%; top: 40%; width: min(140vw, 1100px); aspect-ratio: 1;
-    transform: translate(-50%, -50%);
-    background: radial-gradient(closest-side, color-mix(in srgb, var(--glow) 45%, transparent), transparent 70%);
-    pointer-events: none;
+  /* ---------- Hero: the round badge, lit from above, with a slow light ring ---------- */
+  .hero {
+    position: relative; display: grid; place-items: center; overflow: hidden;
+    padding: 56px 16px 34px;
+    background:
+      radial-gradient(70% 60% at 50% 0%, rgba(76, 132, 255, .28), transparent 70%),
+      radial-gradient(40% 40% at 50% 55%, rgba(76, 132, 255, .18), transparent 70%);
   }
+  .hero::after { content: ""; position: absolute; inset: auto 0 0; height: 90px; background: linear-gradient(transparent, var(--bg)); pointer-events: none; }
+  .badge-wrap { position: relative; width: min(72vw, 380px); aspect-ratio: 1; animation: rise 1.2s var(--ease) both; }
+  .badge-wrap::before {
+    content: ""; position: absolute; inset: -14px; border-radius: 50%; padding: 1.5px;
+    background: conic-gradient(from var(--angle), transparent 0 55%, rgba(156,194,255,.0) 58%, #9cc2ff 72%, #ffffff 76%, #9cc2ff 80%, transparent 94%);
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor; mask-composite: exclude;
+    animation: orbit 7s linear infinite;
+  }
+  .badge-wrap::after {
+    content: ""; position: absolute; inset: -14px; border-radius: 50%;
+    box-shadow: 0 0 0 1px rgba(156, 194, 255, .14), 0 0 90px 10px rgba(60, 120, 255, .35);
+    animation: halo 5s ease-in-out infinite; pointer-events: none;
+  }
+  @keyframes halo { 50% { box-shadow: 0 0 0 1px rgba(156, 194, 255, .2), 0 0 120px 18px rgba(60, 120, 255, .45); } }
   .logo {
-    position: relative; display: block; width: min(125vw, 780px); max-width: none; height: auto; aspect-ratio: 1;
-    -webkit-mask-image:
-      linear-gradient(to bottom, #000 58%, rgba(0,0,0,.75) 76%, transparent 97%),
-      radial-gradient(closest-side, #000 84%, transparent 100%);
-    -webkit-mask-composite: source-in;
-            mask-image:
-      linear-gradient(to bottom, #000 58%, rgba(0,0,0,.75) 76%, transparent 97%),
-      radial-gradient(closest-side, #000 84%, transparent 100%);
-            mask-composite: intersect;
-    filter: brightness(1.3) contrast(1.12) saturate(1.15);
-    animation: rise 1.1s cubic-bezier(.2,.7,.2,1) both;
+    position: relative; z-index: 1; display: block; width: 100%; height: 100%; border-radius: 50%;
+    clip-path: circle(50%); object-fit: cover;
+    filter: brightness(1.28) contrast(1.08) saturate(1.12);
   }
-  @keyframes rise { from { opacity: .35; transform: scale(1.04); } to { opacity: 1; transform: none; } }
+  @keyframes rise { from { opacity: 0; transform: translateY(16px) scale(.94); filter: blur(6px); } to { opacity: 1; transform: none; filter: none; } }
 
-  .title { position: relative; text-align: center; margin-top: clamp(-90px, -11vw, -40px); }
+  .title { position: relative; text-align: center; margin-top: 6px; }
   .title h1 { margin: 0; font-size: clamp(26px, 5vw, 36px); font-weight: 700; letter-spacing: -.01em; text-wrap: balance; }
   .title p { margin: 4px 0 0; color: var(--muted); font-size: 15px; }
 
@@ -143,7 +150,7 @@
 
   /* ---------- Grid ---------- */
   .grid {
-    list-style: none; margin: 0; padding: 36px 0 120px;
+    list-style: none; margin: 0; padding: 36px 0 8px;
     display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 18px;
   }
   .app {
@@ -160,23 +167,6 @@
   }
   .thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
   .name { display: block; margin-top: 12px; font-family: var(--font-name); font-size: 14px; font-weight: 500; color: #dfe4ec; }
-
-  /* ---------- Floating pill ---------- */
-  .fab {
-    position: fixed; z-index: 20; left: 50%;
-    bottom: calc(16px + env(safe-area-inset-bottom, 0px));
-    display: inline-flex; align-items: center; gap: 10px; height: 46px; padding: 0 8px 0 18px;
-    border-radius: 99px; border: 0; cursor: pointer; white-space: nowrap;
-    background: rgba(14, 20, 32, .78); color: var(--text); font-weight: 600; font-size: 14px;
-    -webkit-backdrop-filter: blur(16px) saturate(1.4); backdrop-filter: blur(16px) saturate(1.4);
-    box-shadow: inset 0 0 0 1px rgba(120,160,225,.3), 0 14px 34px -12px rgba(0,0,0,.9), 0 0 30px -8px rgba(75,141,255,.45);
-    transform: translate(-50%, 160%); opacity: 0; pointer-events: none;
-    transition: transform .6s var(--ease), opacity .4s ease;
-  }
-  .fab.show { transform: translate(-50%, 0); opacity: 1; pointer-events: auto; }
-  .fab:active { transform: translate(-50%, 0) scale(.96); }
-  .fab b { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; background: #fff; color: #05070b; }
-  .fab svg { width: 16px; height: 16px; }
 
   /* ---------- Sheet ---------- */
   .sheet { position: fixed; inset: 0; z-index: 50; display: grid; place-items: center; padding: 20px; }
@@ -314,6 +304,20 @@
 
   .note { margin: 14px 2px 16px; color: #8c96a6; font-size: 12.5px; text-align: center; }
 
+  /* ---------- Footer ---------- */
+  .foot { padding: 44px 0 calc(36px + env(safe-area-inset-bottom, 0px)); text-align: center; }
+  .dash {
+    height: 1px; width: 100%;
+    background: repeating-linear-gradient(to left, rgba(230, 234, 240, .55) 0 10px, transparent 10px 18px);
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 18%, #000 82%, transparent);
+            mask-image: linear-gradient(90deg, transparent, #000 18%, #000 82%, transparent);
+    background-size: 200% 1px;
+    animation: dashflow 2.4s linear infinite, dashjoin 1.6s var(--ease) both;
+  }
+  @keyframes dashflow { to { background-position: -36px 0; } }
+  @keyframes dashjoin { from { clip-path: inset(0 0 0 100%); } to { clip-path: inset(0 0 0 0); } }
+  .foot p { margin: 18px 0 0; color: #8f98a7; font-size: 13px; }
+
   @media (max-width: 760px) { .grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
   @media (max-width: 560px) {
     .grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; padding-top: 28px; }
@@ -335,7 +339,7 @@
 </head>
 <body>
   <header class="hero">
-    <img class="logo" src="images/logo.jpg" alt="DP Plus">
+    <div class="badge-wrap"><img class="logo" src="images/logo.jpg" alt="DP Plus"></div>
   </header>
 
   <main class="wrap">
@@ -348,7 +352,7 @@
       <div>
         <span class="try-tag"><i></i>جديد</span>
         <h2>جرّب قبل ما تطلبه</h2>
-        <p>اكتب يوزرك في سوني واختر لين ٣ تطبيقات، وشوف كيف بتطلع في بروفايلك تحت Most played.</p>
+        <p>اكتب يوزرك في سوني واختر لين ٣ تطبيقات وشوف كيف بتطلع في بروفايلك تحت Most played</p>
         <button class="btn" type="button" data-open>
           جرّب الحين
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg>
@@ -358,12 +362,13 @@
     </section>
 
     <ul class="grid" id="grid"></ul>
+
+    <footer class="foot">
+      <div class="dash" aria-hidden="true"></div>
+      <p>جميع الحقوق محفوظة لأصحابها</p>
+    </footer>
   </main>
 
-  <button class="fab" id="fab" type="button" data-open>
-    جرّب قبل ما تطلبه
-    <b><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg></b>
-  </button>
 
   <div class="sheet" id="sheet" hidden>
     <div class="scrim" data-close></div>
@@ -380,15 +385,15 @@
 
           <!-- Step 1: username -->
           <section class="step" data-step="0">
-            <h3 id="sheetTitle">وش يوزرك في سوني؟</h3>
-            <p class="sub">نفس الاسم اللي يطلع في بروفايلك على البلايستيشن.</p>
+            <h3 id="sheetTitle">اكتب يوزرك في سوني</h3>
+            <p class="sub">نفس الاسم اللي يطلع في بروفايلك على البلايستيشن</p>
             <form id="userForm" novalidate>
               <div class="field" id="field">
                 <input id="psn" name="psn" type="text" inputmode="latin" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="16" placeholder="Online ID">
                 <svg class="ps-glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>
               </div>
               <p class="err" id="err" role="alert"></p>
-              <p class="hint">من ٣ إلى ١٦ حرف، إنجليزي وأرقام و ـ أو -</p>
+              <p class="hint">من ٣ إلى ١٦ حرف إنجليزي وأرقام</p>
               <button class="btn" type="submit" style="width:100%">التالي</button>
             </form>
           </section>
@@ -396,9 +401,9 @@
           <!-- Step 2: pick apps -->
           <section class="step" data-step="1">
             <h3>اختر التطبيقات</h3>
-            <p class="sub">بلايستيشن يعرض ٣ تطبيقات بالكثير في Most played.</p>
+            <p class="sub">بلايستيشن يعرض ٣ تطبيقات بالكثير في Most played</p>
             <div class="pick-top">
-              <span class="counter" id="counter"><b id="countNum">0</b>/ 3</span>
+              <span class="counter" id="counter"><b id="countNum">0</b> من 3</span>
               <div class="picks" id="picks"><span></span><span></span><span></span></div>
             </div>
             <ul class="choose" id="choose"></ul>
@@ -417,11 +422,11 @@
                 <svg viewBox="0 0 24 24" fill="none" stroke="#7aa7ff" stroke-width="2.6" stroke-linecap="round"><path d="M5 5l14 14M19 5 5 19"/></svg>
                 <svg viewBox="0 0 24 24" fill="none" stroke="#e78cd6" stroke-width="2.4"><rect x="4.5" y="4.5" width="15" height="15"/></svg>
               </div>
-              نجهّز بروفايلك...
+              نجهّز بروفايلك
             </div>
             <div id="preview" hidden>
               <div class="stage"><div class="shot" id="ps"></div></div>
-              <p class="note">معاينة توضيحية لشكل بروفايلك بعد ما نضيف التطبيقات.</p>
+              <p class="note">معاينة توضيحية لشكل بروفايلك بعد ما نضيف التطبيقات</p>
               <div class="row">
                 <button class="btn btn-ghost" type="button" data-go="1">غيّر التطبيقات</button>
                 <button class="btn" type="button" data-close>تمام</button>
@@ -468,16 +473,10 @@
   $("#count").textContent = `${APPS.length.toLocaleString("ar-SA")} تطبيق قابل للاختيار`;
   $("#fan").innerHTML = [3, 0, 6].map((i) => `<span><img src="${APPS[i].image}" alt=""></span>`).join("");
 
-  // Floating pill shows only once the featured card is out of view
-  const fab = $("#fab");
-  let sheetOpen = false, cardVisible = true;
-  const syncFab = () => fab.classList.toggle("show", !cardVisible && !sheetOpen);
-  new IntersectionObserver(([e]) => { cardVisible = e.isIntersecting; syncFab(); }, { threshold: 0 }).observe($("#tryCard"));
-
   /* ---------- Sheet ---------- */
   const sheet = $("#sheet"), stepsEl = $("#steps"), steps = [...document.querySelectorAll(".step")];
   const bars = [...document.querySelectorAll(".progress i")];
-  let current = 0, lastFocus = null;
+  let current = 0, lastFocus = null, sheetOpen = false;
 
   function fitHeight() { stepsEl.style.height = steps[current].offsetHeight + "px"; }
   new ResizeObserver(fitHeight).observe(steps[0]);
@@ -499,7 +498,7 @@
 
   function open() {
     lastFocus = document.activeElement;
-    sheet.hidden = false; sheetOpen = true; syncFab();
+    sheet.hidden = false; sheetOpen = true;
     document.documentElement.style.overflow = "hidden";
     go(username ? 1 : 0);
     requestAnimationFrame(() => requestAnimationFrame(() => sheet.classList.add("open")));
@@ -507,7 +506,7 @@
   function close() {
     sheet.classList.remove("open"); sheetOpen = false;
     document.documentElement.style.overflow = "";
-    setTimeout(() => { if (!sheetOpen) { sheet.hidden = true; syncFab(); } }, reduce ? 0 : 550);
+    setTimeout(() => { if (!sheetOpen) sheet.hidden = true; }, reduce ? 0 : 550);
     if (lastFocus) lastFocus.focus({ preventScroll: true });
   }
   document.addEventListener("click", (e) => {
@@ -524,9 +523,9 @@
     e.preventDefault();
     const v = psn.value.trim();
     let msg = "";
-    if (!v) msg = "اكتب يوزرك أول.";
-    else if (v.length < 3) msg = "اليوزر لازم يكون ٣ حروف على الأقل.";
-    else if (!/^[A-Za-z][A-Za-z0-9_-]*$/.test(v)) msg = "اليوزر يبدأ بحرف إنجليزي، وفيه بس حروف إنجليزي وأرقام و ـ أو -";
+    if (!v) msg = "اكتب يوزرك أول";
+    else if (v.length < 3) msg = "اليوزر لازم يكون ٣ حروف على الأقل";
+    else if (!/^[A-Za-z][A-Za-z0-9_-]*$/.test(v)) msg = "اليوزر يبدأ بحرف إنجليزي وفيه بس حروف إنجليزي وأرقام";
     err.textContent = msg;
     field.classList.remove("bad");
     if (msg) { void field.offsetWidth; field.classList.add("bad"); psn.focus(); return; }
