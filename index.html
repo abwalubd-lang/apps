@@ -41,7 +41,7 @@
     pointer-events: none;
   }
   .logo {
-    position: relative; display: block; width: min(100%, 600px); max-width: 100%; height: auto; aspect-ratio: 1;
+    position: relative; display: block; width: min(125vw, 780px); max-width: none; height: auto; aspect-ratio: 1;
     -webkit-mask-image:
       linear-gradient(to bottom, #000 58%, rgba(0,0,0,.75) 76%, transparent 97%),
       radial-gradient(closest-side, #000 84%, transparent 100%);
@@ -62,24 +62,30 @@
   /* Grid */
   .grid {
     list-style: none; margin: 0; padding: 48px 0 72px;
-    display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 32px 22px;
+    display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 18px;
   }
-  .app { text-align: center; }
+  .app {
+    text-align: center; padding: 14px 14px 12px; border-radius: 22px;
+    background: linear-gradient(180deg, #0e131c, #090b10);
+    border: 1px solid rgba(120, 160, 225, .24);
+    box-shadow: 0 12px 30px -22px rgba(45, 95, 174, .7);
+    transition: transform .25s ease, border-color .25s ease;
+  }
+  .app:hover { transform: translateY(-3px); border-color: rgba(120, 165, 235, .55); }
   .thumb {
-    display: block; aspect-ratio: 1; max-width: 100%; border-radius: 23%; overflow: hidden;
-    background: var(--tile); box-shadow: inset 0 0 0 1px var(--edge), 0 10px 30px -18px rgba(45, 95, 174, .55);
-    transition: transform .25s ease;
+    display: block; aspect-ratio: 1; max-width: 100%; border-radius: 22%; overflow: hidden;
+    background: var(--tile); box-shadow: inset 0 0 0 1px var(--edge);
   }
   .thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
-  .app:hover .thumb { transform: translateY(-3px); }
   .name { display: block; margin-top: 12px; font-family: var(--font-name); font-size: 14px; font-weight: 500; color: #c9d0db; }
 
   @media (max-width: 760px) { .grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
   @media (max-width: 520px) {
-    .grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px 14px; padding-top: 36px; }
-    .name { font-size: 12.5px; margin-top: 9px; }
+    .grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; padding-top: 36px; }
+    .name { font-size: 12px; margin-top: 8px; }
+    .app { padding: 10px 10px 9px; border-radius: 18px; }
   }
-  @media (prefers-reduced-motion: reduce) { .logo { animation: none; } .thumb { transition: none; } }
+  @media (prefers-reduced-motion: reduce) { .logo { animation: none; } .app { transition: none; } }
 </style>
 </head>
 <body>
