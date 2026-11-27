@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>DP Plus Apps</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <meta name="theme-color" content="#000000">
@@ -17,7 +17,7 @@
     --tile: #0d1117;
     --edge: rgba(150, 175, 215, .12);
     --text: #eef1f6;
-    --muted: #7d8696;
+    --muted: #a3acba;
     --glow: #2d5fae;
     --blue: #4b8dff;
     --blue-soft: #9cc2ff;
@@ -34,7 +34,12 @@
 
   * { box-sizing: border-box; }
   [hidden] { display: none !important; }
-  html, body { background: var(--bg); overflow-x: clip; }
+  html, body { background: var(--bg); overflow-x: hidden; max-width: 100%; }
+  @supports (overflow: clip) { html, body { overflow-x: clip; } }
+  html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; overscroll-behavior-x: none; }
+  body { touch-action: pan-y; overscroll-behavior-x: none; position: relative; }
+  button, a { touch-action: manipulation; }
+  img { -webkit-user-drag: none; user-select: none; -webkit-touch-callout: none; }
   body { margin: 0; color: var(--text); font-family: var(--font-ar); line-height: 1.5; -webkit-font-smoothing: antialiased; }
   button, input { font: inherit; color: inherit; }
   button { -webkit-tap-highlight-color: transparent; }
@@ -98,7 +103,7 @@
   .try-tag i { width: 6px; height: 6px; border-radius: 50%; background: var(--blue); box-shadow: 0 0 0 0 rgba(75,141,255,.6); animation: ping 2s ease-out infinite; }
   @keyframes ping { 70% { box-shadow: 0 0 0 7px rgba(75,141,255,0); } 100% { box-shadow: 0 0 0 0 rgba(75,141,255,0); } }
   .try-card h2 { margin: 10px 0 4px; font-size: clamp(20px, 3.6vw, 26px); font-weight: 700; letter-spacing: -.01em; }
-  .try-card p { margin: 0 0 18px; color: #a8b1c0; font-size: 14.5px; max-width: 46ch; }
+  .try-card p { margin: 0 0 18px; color: #c3cad6; font-size: 14.5px; max-width: 46ch; }
 
   .btn {
     position: relative; display: inline-flex; align-items: center; justify-content: center; gap: 8px;
@@ -151,7 +156,7 @@
     background: var(--tile); box-shadow: inset 0 0 0 1px var(--edge);
   }
   .thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
-  .name { display: block; margin-top: 12px; font-family: var(--font-name); font-size: 14px; font-weight: 500; color: #c9d0db; }
+  .name { display: block; margin-top: 12px; font-family: var(--font-name); font-size: 14px; font-weight: 500; color: #dfe4ec; }
 
   /* ---------- Floating pill ---------- */
   .fab {
@@ -210,7 +215,7 @@
   .step.active { opacity: 1; visibility: visible; transform: none; filter: none; transition: opacity .5s ease .12s, transform .7s var(--ease) .08s, filter .5s ease .1s, visibility 0s; }
 
   .step h3 { margin: 4px 0 4px; font-size: 22px; font-weight: 700; letter-spacing: -.01em; }
-  .step .sub { margin: 0 0 18px; color: #98a2b3; font-size: 14px; }
+  .step .sub { margin: 0 0 18px; color: #b3bcca; font-size: 14px; }
 
   /* Step 1 */
   .field { position: relative; }
@@ -227,7 +232,7 @@
   .field.bad input { border-color: #e2696b; animation: shake .45s; }
   @keyframes shake { 20%, 60% { transform: translateX(-6px); } 40%, 80% { transform: translateX(6px); } }
   .err { min-height: 22px; margin: 8px 2px 0; color: #f08d8f; font-size: 13px; }
-  .hint { margin: 2px 2px 18px; color: #6f7888; font-size: 12.5px; }
+  .hint { margin: 2px 2px 18px; color: #8c96a6; font-size: 12.5px; }
 
   .row { display: flex; gap: 10px; }
   .row .btn { flex: 1; }
@@ -256,7 +261,7 @@
   }
   .opt .ico img { width: 100%; height: 100%; object-fit: cover; display: block; }
   .opt:active .ico { transform: scale(.92); }
-  .opt .lbl { display: block; margin-top: 6px; font-family: var(--font-ps); font-size: 11.5px; line-height: 1.25; color: #9aa4b5; transition: color .3s; }
+  .opt .lbl { display: block; margin-top: 6px; font-family: var(--font-ps); font-size: 12px; line-height: 1.25; color: #b8c0cc; transition: color .3s; }
   .opt .num {
     position: absolute; top: -6px; left: -6px; z-index: 2; width: 24px; height: 24px; border-radius: 50%;
     display: grid; place-items: center; background: #fff; color: #05070b; font: 600 12.5px var(--font-ps);
@@ -276,68 +281,41 @@
   .loader .shapes svg:nth-child(4) { animation-delay: .36s; }
   @keyframes hop { 0%, 60%, 100% { transform: none; opacity: .55; } 30% { transform: translateY(-10px); opacity: 1; } }
 
-  /* Step 3: PlayStation-style profile mock */
-  .stage { perspective: 1200px; container-type: inline-size; }
-  .ps {
-    direction: ltr; text-align: left;
-    font-family: var(--font-ps); color: #ececec;
-    background: #1b1d21; border-radius: 18px; overflow: hidden;
-    padding: 9cqw 0 7cqw; box-shadow: 0 0 0 1px rgba(255,255,255,.06), 0 30px 60px -30px rgba(0,0,0,.9);
+  /* Step 3: the real profile screenshot with the visitor's username and picks laid over it.
+     Positions are measured from the 1790x2159 original. */
+  .stage { perspective: 1200px; }
+  .shot {
+    position: relative; container-type: inline-size; aspect-ratio: 1790 / 2159; max-width: 100%;
+    border-radius: 16px; overflow: hidden; direction: ltr; text-align: left; font-family: var(--font-ps);
+    background: #161a1d; box-shadow: 0 0 0 1px rgba(255,255,255,.06), 0 30px 60px -30px rgba(0,0,0,.9);
   }
-  .ps.run { animation: settle 1.1s var(--ease) both; }
-  @keyframes settle { from { opacity: 0; transform: rotateX(16deg) translateY(30px) scale(.94); filter: blur(8px); } to { opacity: 1; transform: none; filter: none; } }
-  .ps .in { opacity: 0; }
-  .ps.run .in { animation: lift .8s var(--ease) both; animation-delay: var(--d, 0s); }
-  @keyframes lift { from { opacity: 0; transform: translateY(14px); filter: blur(4px); } to { opacity: 1; transform: none; filter: none; } }
-
-  .ps-head { display: flex; align-items: center; gap: 4.5cqw; padding: 0 7cqw; }
-  .ps-av { width: 19cqw; height: 19cqw; border-radius: 50%; background: #2a2c31; display: grid; place-items: center; flex: none; }
-  .ps.run .ps-av { animation: pop .9s var(--spring) both .25s; }
-  @keyframes pop { from { transform: scale(.4); opacity: 0; } to { transform: none; opacity: 1; } }
-  .ps-av svg { width: 13.5cqw; height: 13.5cqw; }
-  .ps-name { font-size: clamp(18px, 6.6cqw, 40px); font-weight: 500; font-style: italic; letter-spacing: -.01em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
-  .ps-name .caret { display: inline-block; width: 2px; height: .9em; margin-left: 2px; vertical-align: -0.1em; background: #ececec; animation: blink 1s steps(1) infinite; }
-  .ps-name.done .caret { opacity: 0; animation: none; transition: opacity .4s; }
+  .shot .base { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+  .shot.run { animation: settle 1s var(--ease) both; }
+  @keyframes settle { from { opacity: 0; transform: translateY(24px) scale(.97); filter: blur(8px); } to { opacity: 1; transform: none; filter: none; } }
+  .o-name {
+    position: absolute; left: 31.45%; top: 14.55%; max-width: 66%;
+    font-size: 5.1cqw; line-height: 1; font-style: italic; font-weight: 500; letter-spacing: .06cqw;
+    color: #e6e6e6; white-space: nowrap;
+  }
+  .o-name .caret { display: inline-block; width: .3cqw; height: .95em; margin-left: .4cqw; vertical-align: -.12em; background: #e6e6e6; animation: blink 1s steps(1) infinite; }
+  .o-name.done .caret { opacity: 0; animation: none; transition: opacity .4s; }
   @keyframes blink { 50% { opacity: 0; } }
-
-  .ps-add { margin: 5.5cqw 7cqw 0; display: inline-grid; place-items: center; width: 34cqw; height: 8.4cqw; border-radius: 99px; background: #2b2d32; font-size: clamp(11px, 3.4cqw, 20px); font-weight: 600; }
-  .ps-tabs { display: flex; align-items: center; gap: 1cqw; margin: 6cqw 0 0 4.5cqw; font-size: clamp(11px, 3.5cqw, 20px); font-weight: 600; color: #dcdcdc; }
-  .ps-tabs span { padding: 2cqw 3.4cqw; border: 2px solid transparent; border-radius: 4px; white-space: nowrap; }
-  .ps-tabs span:first-child { color: #f3f3f3; background: linear-gradient(#1b1d21, #1b1d21) padding-box, linear-gradient(120deg, #c8b49b, #8c96c4) border-box; }
-
-  .ps-cards { display: grid; grid-template-columns: 1fr 1fr; gap: 3.4cqw; margin: 6.5cqw 4cqw 0; }
-  .ps-card { background: #050608; min-height: 56cqw; padding: 6cqw 4cqw 4.5cqw; display: flex; flex-direction: column; }
-  .ps-lvl { display: flex; align-items: center; justify-content: space-between; gap: 2cqw; padding: 0 1.5cqw; }
-  .ps-lvl .badge { display: flex; align-items: center; gap: 2.4cqw; font-size: clamp(14px, 4.4cqw, 26px); font-weight: 500; }
-  .ps-lvl .badge i { width: 8cqw; height: 8cqw; border-radius: 50%; display: grid; place-items: center; background: radial-gradient(circle at 35% 30%, #c15b4a, #7e2d24); }
-  .ps-lvl .badge i svg { width: 4.6cqw; height: 4.6cqw; }
-  .ps-pct { width: 16cqw; text-align: right; font-size: clamp(11px, 3.4cqw, 20px); font-weight: 500; }
-  .ps-pct::after { content: ""; display: block; height: 3px; margin-top: 1.6cqw; border-radius: 3px; background: #2a2c31; }
-  .ps-troph { display: grid; grid-template-columns: repeat(4, 1fr); text-align: center; margin-top: 7cqw; font-size: clamp(11px, 3.4cqw, 20px); font-weight: 500; }
-  .ps-troph svg { width: 6cqw; height: 6cqw; display: block; margin: 0 auto 1.6cqw; }
-  .ps-earned { margin-top: auto; padding: 0 1.5cqw; font-size: clamp(11px, 3.4cqw, 20px); color: #d6d6d6; font-weight: 500; line-height: 1.35; }
-  .ps-earned b { display: block; color: #f0f0f0; font-weight: 500; }
-
-  .ps-most { list-style: none; margin: 0; padding: 0 0 0 .5cqw; display: grid; gap: 2.6cqw; }
-  .ps-most li { display: flex; align-items: center; gap: 2.6cqw; min-width: 0; }
-  .ps.run .ps-most li { animation: slidein .9s var(--ease) both; animation-delay: calc(1.25s + var(--i) * .16s); }
-  .ps-most li { opacity: 0; }
-  @keyframes slidein { from { opacity: 0; transform: translateX(22px); filter: blur(5px); } to { opacity: 1; transform: none; filter: none; } }
-  .ps-most .t { position: relative; width: 11.5cqw; height: 11.5cqw; flex: none; overflow: hidden; background: #111; }
-  .ps-most .t img { width: 100%; height: 100%; object-fit: cover; display: block; }
-  .ps-most .t::after { content: ""; position: absolute; inset: 0; background: linear-gradient(115deg, transparent 30%, rgba(255,255,255,.55) 50%, transparent 70%); translate: -130% 0; }
-  .ps.run .ps-most .t::after { animation: sweep 1.1s var(--ease) both; animation-delay: calc(1.6s + var(--i) * .16s); }
+  .o-thumb { position: absolute; left: 58.55%; width: 10.06%; aspect-ratio: 1; overflow: hidden; background: #111; opacity: 0; }
+  .o-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .o-thumb::after { content: ""; position: absolute; inset: 0; background: linear-gradient(115deg, transparent 30%, rgba(255,255,255,.5) 50%, transparent 70%); translate: -130% 0; }
+  .o-text { position: absolute; left: 70.45%; width: 25.5%; font-size: 2.5cqw; line-height: 1.15; font-weight: 500; color: #f0f0f0; opacity: 0; }
+  .o-text small { display: block; margin-top: .3cqw; font-size: 2.2cqw; font-weight: 400; color: #b5b5b5; }
+  .shot.run .o-thumb, .shot.run .o-text { animation: slidein .9s var(--ease) both; animation-delay: calc(.9s + var(--i) * .18s); }
+  .shot.run .o-thumb::after { animation: sweep 1.1s var(--ease) both; animation-delay: calc(1.3s + var(--i) * .18s); }
+  @keyframes slidein { from { opacity: 0; transform: translateX(18px); filter: blur(4px); } to { opacity: 1; transform: none; filter: none; } }
   @keyframes sweep { to { translate: 130% 0; } }
-  .ps-most .n { min-width: 0; font-size: clamp(10.5px, 3cqw, 18px); font-weight: 500; line-height: 1.2; color: #f0f0f0; }
-  .ps-most .n small { display: block; margin-top: .6cqw; font-size: clamp(9px, 2.5cqw, 15px); color: #b9b9b9; font-weight: 400; }
-  .ps-most-label { margin-top: auto; padding-top: 4cqw; font-size: clamp(11px, 3.4cqw, 20px); font-weight: 500; color: #d6d6d6; }
 
-  .note { margin: 14px 2px 16px; color: #6f7888; font-size: 12.5px; text-align: center; }
+  .note { margin: 14px 2px 16px; color: #8c96a6; font-size: 12.5px; text-align: center; }
 
   @media (max-width: 760px) { .grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
   @media (max-width: 560px) {
     .grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; padding-top: 28px; }
-    .name { font-size: 12px; margin-top: 8px; }
+    .name { font-size: 12.5px; margin-top: 8px; }
     .app { padding: 10px 10px 9px; border-radius: 18px; }
     .try-card { grid-template-columns: 1fr; padding: 20px; gap: 6px; }
     .fan { position: absolute; top: 14px; left: 8px; width: 104px; height: 80px; transform: scale(.78); transform-origin: top left; opacity: .95; }
@@ -346,6 +324,7 @@
     .sheet { place-items: end stretch; padding: 0; }
     .panel { width: 100%; max-height: calc(100dvh - 24px); border-radius: 26px 26px 0 0; transform: translateY(100%); padding-bottom: env(safe-area-inset-bottom, 0px); }
     .choose { gap: 12px 8px; }
+    .step[data-step="2"] { padding-left: 10px; padding-right: 10px; }
   }
   @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after { animation-duration: .01ms !important; animation-delay: 0s !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; transition-delay: 0s !important; }
@@ -439,7 +418,7 @@
               نجهّز بروفايلك...
             </div>
             <div id="preview" hidden>
-              <div class="stage"><div class="ps" id="ps"></div></div>
+              <div class="stage"><div class="shot" id="ps"></div></div>
               <p class="note">معاينة توضيحية لشكل بروفايلك بعد ما نضيف التطبيقات.</p>
               <div class="row">
                 <button class="btn btn-ghost" type="button" data-go="1">غيّر التطبيقات</button>
@@ -589,11 +568,6 @@
   showBtn.addEventListener("click", () => go(2));
 
   /* ---------- Step 3: preview ---------- */
-  const trophy = (a, b) => `<svg viewBox="0 0 24 28"><defs><linearGradient id="g${a.slice(1)}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient></defs>
-    <path fill="url(#g${a.slice(1)})" d="M5 2h14v5.5a7 7 0 0 1-5.2 6.8V18H16a2 2 0 0 1 2 2v2H6v-2a2 2 0 0 1 2-2h2.2v-3.7A7 7 0 0 1 5 7.5z"/>
-    <path fill="none" stroke="url(#g${a.slice(1)})" stroke-width="1.8" d="M5 4.5H2.5c0 3 1.2 4.8 3.4 5.4M19 4.5h2.5c0 3-1.2 4.8-3.4 5.4"/>
-    <rect x="5" y="23" width="14" height="3" rx="1" fill="url(#g${a.slice(1)})"/></svg>`;
-
   let runId = 0;
   function runPreview() {
     const id = ++runId;
@@ -601,33 +575,13 @@
     loader.hidden = false; loader.style.opacity = 1; preview.hidden = true; ps.classList.remove("run");
     fitHeight();
 
-    const most = picked.map((i, k) => `
-      <li style="--i:${k}"><span class="t"><img src="${APPS[i].image}" alt=""></span>
-      <span class="n">${esc(APPS[i].name)}${k === 0 ? "<small>Less than 1 hour played</small>" : ""}</span></li>`).join("");
-
-    ps.innerHTML = `
-      <div class="ps-head">
-        <span class="ps-av"><svg viewBox="0 0 100 100"><rect x="2" y="2" width="96" height="96" rx="22" fill="#d9d9d9"/><circle cx="31" cy="40" r="8" fill="#141414"/><circle cx="69" cy="40" r="8" fill="#141414"/><path d="M27 60c7 9 15 12 23 12s16-3 23-12" fill="none" stroke="#141414" stroke-width="9" stroke-linecap="round"/></svg></span>
-        <span class="ps-name" id="psName"><span class="txt"></span><span class="caret"></span></span>
-      </div>
-      <span class="ps-add in" style="--d:.55s">Add Friend</span>
-      <div class="ps-tabs in" style="--d:.7s"><span>Overview</span><span>Games</span><span>Friends</span><span>Shared</span></div>
-      <div class="ps-cards">
-        <div class="ps-card in" style="--d:.85s">
-          <div class="ps-lvl"><span class="badge"><i>${trophy("#f3d2c4", "#e6a48d")}</i>2</span><span class="ps-pct">0%</span></div>
-          <div class="ps-troph">
-            <span>${trophy("#e9f3ff", "#6f9fe8")}0</span>
-            <span>${trophy("#ffe28a", "#c18a1c")}0</span>
-            <span>${trophy("#f1f1f1", "#8d8d8d")}1</span>
-            <span>${trophy("#f0b291", "#a2522f")}2</span>
-          </div>
-          <div class="ps-earned">Trophies earned:<b>3</b></div>
-        </div>
-        <div class="ps-card in" style="--d:1s">
-          <ul class="ps-most">${most}</ul>
-          <div class="ps-most-label">Most played</div>
-        </div>
-      </div>`;
+    const items = picked.map((i, k) => {
+      const top = (1261 + 212 * k) / 2159 * 100;
+      return `<span class="o-thumb" style="--i:${k};top:${top}%"><img src="${APPS[i].image}" alt=""></span>
+        <span class="o-text" style="--i:${k};top:${top + 1.89}%">${esc(APPS[i].name)}${k === 0 ? "<small>Less than 1 hour played</small>" : ""}</span>`;
+    }).join("");
+    ps.innerHTML = `<img class="base" src="images/profile-base.jpg" alt="">
+      <span class="o-name" id="psName"><span class="txt"></span><span class="caret"></span></span>${items}`;
 
     setTimeout(() => {
       if (id !== runId) return;
@@ -644,6 +598,11 @@
   function typeName(id) {
     const el = $("#psName"), txt = el.querySelector(".txt");
     let i = 0;
+    el.style.fontSize = "";
+    txt.textContent = username;
+    const room = el.parentElement.clientWidth * 0.66, need = el.scrollWidth;
+    if (need > room) el.style.fontSize = (5.1 * room / need).toFixed(2) + "cqw";
+    txt.textContent = "";
     if (reduce) { txt.textContent = username; el.classList.add("done"); return; }
     setTimeout(function tick() {
       if (id !== runId) return;
