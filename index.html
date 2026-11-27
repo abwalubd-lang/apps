@@ -33,7 +33,7 @@
   }
 
   /* Hero */
-  .hero { position: relative; display: grid; place-items: center; padding-top: 8px; overflow: hidden; }
+  .hero { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); place-items: center; padding-top: 8px; overflow: hidden; }
   .hero::before {
     content: ""; position: absolute; left: 50%; top: 40%; width: min(140vw, 1100px); aspect-ratio: 1;
     transform: translate(-50%, -50%);
