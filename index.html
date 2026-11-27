@@ -36,9 +36,12 @@
   [hidden] { display: none !important; }
   html, body { background: var(--bg); overflow-x: hidden; max-width: 100%; }
   @supports (overflow: clip) { html, body { overflow-x: clip; } }
-  html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; overscroll-behavior-x: none; }
-  body { touch-action: pan-y; overscroll-behavior-x: none; position: relative; }
-  button, a { touch-action: manipulation; }
+  html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; overscroll-behavior: none; }
+  body { touch-action: pan-y; overscroll-behavior: none; position: relative; -webkit-tap-highlight-color: transparent; }
+  button, a, input { touch-action: manipulation; }
+  .sheet { touch-action: none; }
+  .panel-body { touch-action: pan-y; }
+  .shot, .shot * { touch-action: pan-y; pointer-events: none; user-select: none; -webkit-user-select: none; }
   img { -webkit-user-drag: none; user-select: none; -webkit-touch-callout: none; }
   body { margin: 0; color: var(--text); font-family: var(--font-ar); line-height: 1.5; -webkit-font-smoothing: antialiased; }
   button, input { font: inherit; color: inherit; }
@@ -304,7 +307,6 @@
   .o-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
   .o-thumb::after { content: ""; position: absolute; inset: 0; background: linear-gradient(115deg, transparent 30%, rgba(255,255,255,.5) 50%, transparent 70%); translate: -130% 0; }
   .o-text { position: absolute; left: 70.45%; width: 25.5%; font-size: 2.5cqw; line-height: 1.15; font-weight: 500; color: #f0f0f0; opacity: 0; }
-  .o-text small { display: block; margin-top: .3cqw; font-size: 2.2cqw; font-weight: 400; color: #b5b5b5; }
   .shot.run .o-thumb, .shot.run .o-text { animation: slidein .9s var(--ease) both; animation-delay: calc(.9s + var(--i) * .18s); }
   .shot.run .o-thumb::after { animation: sweep 1.1s var(--ease) both; animation-delay: calc(1.3s + var(--i) * .18s); }
   @keyframes slidein { from { opacity: 0; transform: translateX(18px); filter: blur(4px); } to { opacity: 1; transform: none; filter: none; } }
@@ -578,7 +580,7 @@
     const items = picked.map((i, k) => {
       const top = (1261 + 212 * k) / 2159 * 100;
       return `<span class="o-thumb" style="--i:${k};top:${top}%"><img src="${APPS[i].image}" alt=""></span>
-        <span class="o-text" style="--i:${k};top:${top + 1.89}%">${esc(APPS[i].name)}${k === 0 ? "<small>Less than 1 hour played</small>" : ""}</span>`;
+        <span class="o-text" style="--i:${k};top:${top + 1.89}%">${esc(APPS[i].name)}</span>`;
     }).join("");
     ps.innerHTML = `<img class="base" src="images/profile-base.jpg" alt="">
       <span class="o-name" id="psName"><span class="txt"></span><span class="caret"></span></span>${items}`;
@@ -613,6 +615,18 @@
   }
 
   renderPicks();
+
+  /* App-like feel: no pinch zoom, no double-tap zoom, no sideways drag (iOS ignores the viewport flags alone) */
+  ["gesturestart", "gesturechange", "gestureend"].forEach((t) => document.addEventListener(t, (e) => e.preventDefault(), { passive: false }));
+  document.addEventListener("touchmove", (e) => { if (e.touches.length > 1) e.preventDefault(); }, { passive: false });
+  let lastTap = 0;
+  document.addEventListener("touchend", (e) => {
+    const now = Date.now();
+    if (now - lastTap < 300 && !e.target.closest("button, input, a")) e.preventDefault();
+    lastTap = now;
+  }, { passive: false });
+  document.addEventListener("dblclick", (e) => e.preventDefault(), { passive: false });
+  addEventListener("scroll", () => { if (scrollX) scrollTo(0, scrollY); }, { passive: true });
 </script>
 </body>
 </html>
