@@ -39,8 +39,13 @@
   html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; overscroll-behavior: none; }
   body { touch-action: pan-y; overscroll-behavior: none; position: relative; -webkit-tap-highlight-color: transparent; }
   button, a, input { touch-action: manipulation; }
-  .sheet { touch-action: none; }
-  .panel-body { touch-action: pan-y; }
+  .sheet, .sheet * { touch-action: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+  .sheet .panel-body, .sheet .panel-body * { touch-action: pan-y; }
+  .sheet button, .sheet input { touch-action: manipulation; }
+  .sheet input { -webkit-user-select: text; user-select: text; }
+  .panel-body { overscroll-behavior: none; }
+  html.locked, html.locked body { overflow: hidden; height: 100%; }
+  html.locked body { position: fixed; left: 0; right: 0; width: 100%; }
   .shot, .shot * { touch-action: pan-y; pointer-events: none; user-select: none; -webkit-user-select: none; }
   img { -webkit-user-drag: none; user-select: none; -webkit-touch-callout: none; }
   body { margin: 0; color: var(--text); font-family: var(--font-ar); line-height: 1.5; -webkit-font-smoothing: antialiased; }
@@ -328,7 +333,8 @@
     .try-card p { max-width: none; }
     .try-card .btn { width: 100%; }
     .sheet { place-items: end stretch; padding: 0; }
-    .panel { width: 100%; max-height: calc(100dvh - 24px); border-radius: 26px 26px 0 0; transform: translateY(100%); padding-bottom: env(safe-area-inset-bottom, 0px); }
+    .panel { width: 100%; height: 100%; max-height: none; border-radius: 0; transform: translateY(100%); padding-top: env(safe-area-inset-top, 0px); padding-bottom: env(safe-area-inset-bottom, 0px); }
+    .sheet { height: 100dvh; }
     .choose { gap: 12px 8px; }
     .step[data-step="2"] { padding-left: 10px; padding-right: 10px; }
   }
@@ -350,7 +356,7 @@
 
     <section class="try-card" id="tryCard">
       <div>
-        <span class="try-tag"><i></i>جديد</span>
+        <span class="try-tag"><i></i>مجاناً</span>
         <h2>جرّب قبل ما تطلبه</h2>
         <p>اكتب يوزرك في سوني واختر لين ٣ تطبيقات وشوف كيف بتطلع في بروفايلك تحت Most played</p>
         <button class="btn" type="button" data-open>
@@ -476,7 +482,7 @@
   /* ---------- Sheet ---------- */
   const sheet = $("#sheet"), stepsEl = $("#steps"), steps = [...document.querySelectorAll(".step")];
   const bars = [...document.querySelectorAll(".progress i")];
-  let current = 0, lastFocus = null, sheetOpen = false;
+  let current = 0, lastFocus = null, sheetOpen = false, savedY = 0;
 
   function fitHeight() { stepsEl.style.height = steps[current].offsetHeight + "px"; }
   new ResizeObserver(fitHeight).observe(steps[0]);
@@ -499,13 +505,17 @@
   function open() {
     lastFocus = document.activeElement;
     sheet.hidden = false; sheetOpen = true;
-    document.documentElement.style.overflow = "hidden";
+    savedY = scrollY;
+    document.body.style.top = -savedY + "px";
+    document.documentElement.classList.add("locked");
     go(username ? 1 : 0);
     requestAnimationFrame(() => requestAnimationFrame(() => sheet.classList.add("open")));
   }
   function close() {
     sheet.classList.remove("open"); sheetOpen = false;
-    document.documentElement.style.overflow = "";
+    document.documentElement.classList.remove("locked");
+    document.body.style.top = "";
+    scrollTo(0, savedY);
     setTimeout(() => { if (!sheetOpen) sheet.hidden = true; }, reduce ? 0 : 550);
     if (lastFocus) lastFocus.focus({ preventScroll: true });
   }
@@ -626,6 +636,35 @@
   }, { passive: false });
   document.addEventListener("dblclick", (e) => e.preventDefault(), { passive: false });
   addEventListener("scroll", () => { if (scrollX) scrollTo(0, scrollY); }, { passive: true });
+
+  // Desktop: block ctrl/cmd + wheel and ctrl/cmd + plus/minus/zero zoom
+  addEventListener("wheel", (e) => { if (e.ctrlKey || e.metaKey) e.preventDefault(); }, { passive: false });
+  addEventListener("keydown", (e) => {
+    if ((e.ctrlKey || e.metaKey) && ["+", "=", "-", "_", "0"].includes(e.key)) e.preventDefault();
+  });
+  // No long-press menu or image drag anywhere
+  addEventListener("contextmenu", (e) => { if (!e.target.closest("input")) e.preventDefault(); });
+  addEventListener("dragstart", (e) => e.preventDefault());
+
+  // While the preview sheet is open: only the panel scrolls vertically, and never past its ends
+  const body = document.querySelector(".panel-body");
+  let startY = 0, startX = 0;
+  body.addEventListener("touchstart", (e) => { startY = e.touches[0].clientY; startX = e.touches[0].clientX; }, { passive: true });
+  document.addEventListener("touchmove", (e) => {
+    if (!sheetOpen) return;
+    if (e.touches.length > 1) { e.preventDefault(); return; }
+    const t = e.touches[0], dy = t.clientY - startY, dx = t.clientX - startX;
+    if (!body.contains(e.target)) { e.preventDefault(); return; }
+    if (Math.abs(dx) > Math.abs(dy)) { e.preventDefault(); return; }
+    const atTop = body.scrollTop <= 0, atEnd = body.scrollTop + body.clientHeight >= body.scrollHeight - 1;
+    if ((atTop && dy > 0) || (atEnd && dy < 0)) e.preventDefault();
+  }, { passive: false });
+  // Keep the sheet pinned to the visible screen when the iOS keyboard opens
+  if (window.visualViewport) {
+    const pin = () => { sheet.style.height = visualViewport.height + "px"; sheet.style.top = visualViewport.offsetTop + "px"; };
+    visualViewport.addEventListener("resize", pin);
+    visualViewport.addEventListener("scroll", pin);
+  }
 </script>
 </body>
 </html>
